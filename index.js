@@ -5,6 +5,8 @@ import chalk from './src/utils/chalk.js';
 import { connectDB } from './src/database/db.js';
 import userRouter from './src/modules/users/user.route.js';
 import authRouter from './src/modules/auth/auth.route.js';
+import vendorRouter from './src/modules/vendors/vendor.route.js';
+import impersonationRouter from './src/modules/impersonation/impersonation.route.js';
 import productRouter from './src/modules/products/product.route.js';
 
 
@@ -14,7 +16,7 @@ app.use(express.json());
 
 // CORS
 app.use((req, res, next) => {
-    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Origin', req.headers.origin || 'http://localhost:5173');
     res.header('Access-Control-Allow-Methods', 'PUT, GET, POST, DELETE, OPTIONS, PATCH');
     res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, Access-Control-Allow-Credentials');
     res.header('Access-Control-Allow-Credentials', 'true');
@@ -34,6 +36,8 @@ app.use((req, res, next) => {
 // Routes
 app.use('/v1', userRouter);
 app.use('/v1', authRouter);
+app.use('/v1', vendorRouter);
+app.use('/v1', impersonationRouter);
 app.use('/v1', productRouter);
 
 app.get('/health', (req, res) => {

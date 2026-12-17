@@ -14,17 +14,48 @@ class AuthService {
                 throw new Error('User account is deactivated');
             }
 
-            if (user.password !== password) {
+            if (user.password_hash !== password) {
                 throw new Error('Invalid email/mobile number or password');
             }
 
-            const token = generateToken({
+            if (user.role !== 'SUPER_ADMIN' && !user.vendor_id) {
+                throw new Error('Vendor ID is missing for this account');
+            }
+
+            const tokenPayload = {
                 userId: user.id,
                 email: user.email,
                 role: user.role,
-            });
+            };
 
-            const { password: _, ...userData } = user;
+            if (user.role !== 'SUPER_ADMIN') {
+                tokenPayload.vendor_id = user.vendor_id;
+            }
+
+            const token = generateToken(tokenPayload);
+
+            const {
+                password_hash: _,
+                store_name,
+                store_address,
+                city,
+                pincode,
+                contact_phone,
+                is_open,
+                ...userData
+            } = user;
+
+            if (user.vendor_id && store_name) {
+                userData.vendor = {
+                    id: user.vendor_id,
+                    store_name,
+                    store_address,
+                    city,
+                    pincode,
+                    contact_phone,
+                    is_open,
+                };
+            }
 
             return {
                 user: userData,

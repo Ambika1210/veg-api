@@ -2,7 +2,7 @@ import userService from './user.service.js';
 import logger from '../../utils/logger.js';
 
 class UserController {
-    createCustomer = async (req, res) => {
+    async createCustomer(req, res) {
         try {
             const user = await userService.registerUser({ ...req.body, role: 'CUSTOMER' });
 
@@ -36,7 +36,7 @@ class UserController {
         }
     };
 
-    createAdmin = async (req, res) => {
+    async createAdmin(req, res) {
         try {
             const user = await userService.registerUser({ ...req.body, role: 'ADMIN' });
 
@@ -70,7 +70,7 @@ class UserController {
         }
     };
 
-    getAllUsers = async (req, res) => {
+    async getAllUsers(req, res) {
         try {
             const { page, limit, role, search } = req.query;
             const result = await userService.getAllUsers({ page, limit, role, search });
@@ -99,7 +99,7 @@ class UserController {
         }
     };
 
-    getUserById = async (req, res) => {
+    async getUserById(req, res) {
         const { id } = req.params;
         try {
             const user = await userService.getUserById(id);
@@ -133,7 +133,7 @@ class UserController {
         }
     };
 
-    updateUser = async (req, res) => {
+    async updateUser(req, res) {
         const { id } = req.params;
         try {
             const updatedUser = await userService.updateUser(id, req.body);
@@ -174,7 +174,7 @@ class UserController {
         }
     };
 
-    deleteUser = async (req, res) => {
+    async deleteUser(req, res) {
         const { id } = req.params;
         try {
             const deletedUser = await userService.deleteUser(id);

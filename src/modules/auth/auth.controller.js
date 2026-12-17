@@ -17,7 +17,7 @@ class AuthController {
 
             res.cookie('token', result.token, {
                 httpOnly: true,
-                secure: config.STAGE === 'production',
+                secure: false,
                 sameSite: 'lax',
                 maxAge: config.COOKIE_MAX_AGE,
             });

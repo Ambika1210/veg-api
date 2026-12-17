@@ -1,12 +1,15 @@
 import pool from '../../database/db.js';
 
-export const findUserForAuth = async ({ email, mobile_number }) => {
+export const findUserForAuth = async ({ email, mobile_number, phone }) => {
+    const contact = phone || mobile_number || null;
     const query = `
-        SELECT id, name, email, mobile_number, password, role, is_active, created_at, updated_at
-        FROM users
-        WHERE ($1::text IS NOT NULL AND email = $1)
-           OR ($2::text IS NOT NULL AND mobile_number = $2);
+        SELECT u.id, u.vendor_id, u.name, u.email, u.phone, u.password_hash, u.role, u.is_active, u.created_at, u.updated_at,
+               s.store_name, s.store_address, s.city, s.pincode, s.contact_phone, s.is_open
+        FROM users u
+        LEFT JOIN stores s ON u.vendor_id = s.id
+        WHERE ($1::text IS NOT NULL AND u.email = $1)
+           OR ($2::text IS NOT NULL AND u.phone = $2);
     `;
-    const result = await pool.query(query, [email || null, mobile_number || null]);
+    const result = await pool.query(query, [email || null, contact]);
     return result.rows[0];
 };

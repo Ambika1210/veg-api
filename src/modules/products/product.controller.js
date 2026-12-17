@@ -1,96 +1,138 @@
 import productService from './product.service.js';
+import { getAuthContext } from '../../middleware/contextStore.js';
 import logger from '../../utils/logger.js';
 
 class ProductController {
-    createProduct = async (req, res) => {
+    async createProduct(req, res) {
         try {
-            const product = await productService.createProduct(req.body);
+            const authUser = getAuthContext(req);
+            const vendor_id = authUser?.vendor_id || req.body.vendor_id;
 
-            logger.info(`ProductController >>>> createProduct >>>> Product ${product.id} created successfully`, {
-                productId: product.id,
-                name: product.name,
-                price: product.price,
-            });
+            if (!vendor_id) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'vendor_id is required to create a product',
+                });
+            }
 
+            const product = await productService.createProduct({ ...req.body, vendor_id });
             return res.status(201).json({
                 success: true,
                 message: 'Product created successfully',
                 data: product,
             });
         } catch (error) {
-            logger.error(`ProductController >>>> createProduct >>>> Failed to create product: ${error.message}`, {
-                error: error.message,
-            });
-
+            logger.error(`ProductController >>>> createProduct >>>> Failed: ${error.message}`);
             return res.status(500).json({
                 success: false,
                 message: error.message || 'Failed to create product',
             });
         }
-    };
+    }
 
-    getProductById = async (req, res) => {
-        const { id } = req.params;
+    async getAllProducts(req, res) {
         try {
-            const product = await productService.getProductById(id);
-
-            logger.info(`ProductController >>>> getProductById >>>> Product ${id} fetched successfully`, {
-                productId: id,
-            });
-
-            return res.status(200).json({
-                success: true,
-                message: 'Product fetched successfully',
-                data: product,
-            });
-        } catch (error) {
-            logger.error(`ProductController >>>> getProductById >>>> Failed to fetch product ${id}: ${error.message}`, {
-                productId: id,
-                error: error.message,
-            });
-
-            if (error.message.includes('not found')) {
-                return res.status(404).json({
-                    success: false,
-                    message: error.message,
-                });
-            }
-
-            return res.status(500).json({
-                success: false,
-                message: error.message || 'Failed to fetch product',
-            });
-        }
-    };
-
-    getAllProducts = async (req, res) => {
-        try {
+            const authUser = getAuthContext(req);
             const { page, limit, search } = req.query;
-            const result = await productService.getAllProducts({ page, limit, search });
+            const vendor_id = authUser?.vendor_id || req.query.vendor_id;
 
-            logger.info(`ProductController >>>> getAllProducts >>>> Fetched ${result.products.length} products successfully (Page: ${result.pagination.page}/${result.pagination.totalPages}, Total: ${result.pagination.total})`, {
-                page: result.pagination.page,
-                limit: result.pagination.limit,
-                total: result.pagination.total,
-            });
-
+            const result = await productService.getAllProducts({ page, limit, search, vendor_id });
             return res.status(200).json({
                 success: true,
-                message: 'Products fetched successfully',
+                message: 'Products retrieved successfully',
                 data: result.products,
                 pagination: result.pagination,
             });
         } catch (error) {
-            logger.error(`ProductController >>>> getAllProducts >>>> Failed to fetch products: ${error.message}`, {
-                error: error.message,
-            });
-
+            logger.error(`ProductController >>>> getAllProducts >>>> Failed: ${error.message}`);
             return res.status(500).json({
                 success: false,
-                message: error.message || 'Failed to fetch products',
+                message: error.message || 'Failed to retrieve products',
             });
         }
-    };
+    }
+
+    async getProductById(req, res) {
+        try {
+            const { id } = req.params;
+            const product = await productService.getProductById(id);
+            return res.status(200).json({
+                success: true,
+                message: 'Product retrieved successfully',
+                data: product,
+            });
+        } catch (error) {
+            logger.error(`ProductController >>>> getProductById >>>> Failed: ${error.message}`);
+            if (error.message.includes('not found')) {
+                return res.status(404).json({ success: false, message: error.message });
+            }
+            return res.status(500).json({
+                success: false,
+                message: error.message || 'Failed to retrieve product',
+            });
+        }
+    }
+
+    async updateProduct(req, res) {
+        try {
+            const { id } = req.params;
+            const product = await productService.updateProduct(id, req.body);
+            return res.status(200).json({
+                success: true,
+                message: 'Product updated successfully',
+                data: product,
+            });
+        } catch (error) {
+            logger.error(`ProductController >>>> updateProduct >>>> Failed: ${error.message}`);
+            if (error.message.includes('not found')) {
+                return res.status(404).json({ success: false, message: error.message });
+            }
+            return res.status(500).json({
+                success: false,
+                message: error.message || 'Failed to update product',
+            });
+        }
+    }
+
+    async deleteProduct(req, res) {
+        try {
+            const { id } = req.params;
+            const deleted = await productService.deleteProduct(id);
+            return res.status(200).json({
+                success: true,
+                message: 'Product deleted successfully',
+                data: deleted,
+            });
+        } catch (error) {
+            logger.error(`ProductController >>>> deleteProduct >>>> Failed: ${error.message}`);
+            if (error.message.includes('not found')) {
+                return res.status(404).json({ success: false, message: error.message });
+            }
+            return res.status(500).json({
+                success: false,
+                message: error.message || 'Failed to delete product',
+            });
+        }
+    }
+
+    async getPublicProducts(req, res) {
+        try {
+            const { page, limit, search, category } = req.query;
+            const result = await productService.getPublicProducts({ page, limit, search, category });
+            return res.status(200).json({
+                success: true,
+                message: 'Public products retrieved successfully',
+                data: result.products,
+                pagination: result.pagination,
+            });
+        } catch (error) {
+            logger.error(`ProductController >>>> getPublicProducts >>>> Failed: ${error.message}`);
+            return res.status(500).json({
+                success: false,
+                message: error.message || 'Failed to retrieve public products',
+            });
+        }
+    }
 }
 
 const productController = new ProductController();

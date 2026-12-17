@@ -1,18 +1,27 @@
 import { Router } from 'express';
 import ProductController from './product.controller.js';
 import { validate } from '../../middleware/validate.js';
-import { createProductSchema } from './product.validation.js';
-import { checkPermission } from '../../middleware/auth.middleware.js'
+import { createProductSchema, updateProductSchema } from './product.validation.js';
+import { checkPermission } from '../../middleware/auth.middleware.js';
 
 const router = Router();
 
-// Create product route
-router.post('/products/create-product', checkPermission("product:create"), validate(createProductSchema), ProductController.createProduct);
+// Public storefront products (no auth required)
+router.get('/products/get-all-public-products', ProductController.getPublicProducts);
 
-// Get all products (Paginated with search)
-router.get('/products/get-all-products', ProductController.getAllProducts);
+// Create product
+router.post('/products/create-product', checkPermission('product:create'), validate(createProductSchema), ProductController.createProduct);
 
-// Get single product detail by ID
-router.get('/products/:id/get-product-detail', ProductController.getProductById);
+// Get all products
+router.get('/products/get-all-products', checkPermission('product:get'), ProductController.getAllProducts);
+
+// Get product by id
+router.get('/products/:id/get-product-detail', checkPermission('product:get'), ProductController.getProductById);
+
+// Update product
+router.patch('/products/:id/update-product', checkPermission('product:update'), validate(updateProductSchema), ProductController.updateProduct);
+
+// Delete product
+router.delete('/products/:id/delete-product', checkPermission('product:delete'), ProductController.deleteProduct);
 
 export default router;

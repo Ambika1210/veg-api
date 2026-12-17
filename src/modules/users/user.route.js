@@ -13,7 +13,7 @@ router.post('/users/create-customer', validate(createUserSchema), UserController
 router.post('/users/create-admin', checkPermission("admin:create"), validate(createUserSchema), UserController.createAdmin);
 
 // Get all users (Paginated, search, role filters)
-router.get('/user/get-all-users', UserController.getAllUsers);
+router.get('/user/get-all-users', checkPermission("admin:create"), UserController.getAllUsers);
 
 // Get user by id
 router.get('/users/:id/get-user-detail', UserController.getUserById);

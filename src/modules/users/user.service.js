@@ -1,41 +1,42 @@
-import {
-    createUserInDb,
-    findUserByEmail,
-    findUserByMobile,
-    findUserById,
-    getAllUsersFromDb,
-    updateUserInDb,
-    deleteUserFromDb,
-} from './user.repository.js';
+import userRepository from './user.repository.js';
 import logger from '../../utils/logger.js';
 
 class UserService {
-    registerUser = async (userData) => {
+    async registerUser(userData) {
         try {
-            const { name, email, mobile_number, password, role } = userData;
+            const { vendor_id, name, email, phone, password, password_hash, role } = userData;
+            const finalPassword = password_hash || password;
+            const finalRole = role || 'ADMIN';
 
-            if (!name || !email || !password) {
+            if (!name || !email || !finalPassword) {
                 throw new Error('Name, email, and password are required');
             }
 
-            const existingEmail = await findUserByEmail(email);
+            if (finalRole === 'ADMIN' && !vendor_id) {
+                throw new Error('vendor_id is required for ADMIN');
+            }
+
+            const finalVendorId = finalRole === 'SUPER_ADMIN' ? null : vendor_id;
+
+            const existingEmail = await userRepository.findUserByEmail(email);
             if (existingEmail) {
                 throw new Error('User with this email already exists');
             }
 
-            if (mobile_number) {
-                const existingMobile = await findUserByMobile(mobile_number);
-                if (existingMobile) {
-                    throw new Error('User with this mobile number already exists');
+            if (phone) {
+                const existingPhone = await userRepository.findUserByPhone(phone);
+                if (existingPhone) {
+                    throw new Error('User with this phone number already exists');
                 }
             }
 
-            const newUser = await createUserInDb({
+            const newUser = await userRepository.createUserInDb({
+                vendor_id: finalVendorId,
                 name,
                 email,
-                mobile_number,
-                password,
-                role: role || 'CUSTOMER',
+                phone,
+                password_hash: finalPassword,
+                role: finalRole,
             });
 
             return newUser;
@@ -45,13 +46,13 @@ class UserService {
         }
     };
 
-    getAllUsers = async ({ page = 1, limit = 10, role, search }) => {
+    async getAllUsers({ page = 1, limit = 10, role, search }) {
         try {
             const pageNum = Math.max(1, parseInt(page, 10) || 1);
             const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
             const offset = (pageNum - 1) * limitNum;
 
-            const { users, total } = await getAllUsersFromDb({
+            const { users, total } = await userRepository.getAllUsersFromDb({
                 limit: limitNum,
                 offset,
                 role,
@@ -77,9 +78,9 @@ class UserService {
         }
     };
 
-    getUserById = async (id) => {
+    async getUserById(id) {
         try {
-            const user = await findUserById(id);
+            const user = await userRepository.findUserById(id);
             if (!user) {
                 throw new Error('User not found');
             }
@@ -90,7 +91,7 @@ class UserService {
         }
     };
 
-    updateUser = async (id, updateData) => {
+    async updateUser(id, updateData) {
         try {
             const existingUser = await findUserById(id);
             if (!existingUser) {
@@ -104,7 +105,7 @@ class UserService {
                 }
             }
 
-            const updatedUser = await updateUserInDb(id, updateData);
+            const updatedUser = await userRepository.updateUserInDb(id, updateData);
             return updatedUser;
         } catch (error) {
             logger.error(`UserService >>>> updateUser >>>> Error: ${error.message}`, { id, error: error.message });
@@ -112,14 +113,14 @@ class UserService {
         }
     };
 
-    deleteUser = async (id) => {
+    async deleteUser(id) {
         try {
             const existingUser = await findUserById(id);
             if (!existingUser) {
                 throw new Error('User not found');
             }
 
-            const deletedUser = await deleteUserFromDb(id);
+            const deletedUser = await userRepository.deleteUserFromDb(id);
             return deletedUser;
         } catch (error) {
             logger.error(`UserService >>>> deleteUser >>>> Error: ${error.message}`, { id, error: error.message });

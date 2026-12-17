@@ -1,16 +1,26 @@
-import { ADMIN, CUSTOMER, SUPER_ADMIN } from '../constant/enum.js';
+import { SUPER_ADMIN, ADMIN } from '../constant/enum.js';
 
 const ROLES = {
     [SUPER_ADMIN]: [
         "admin:create",
-        "product:create"
-
+        "user:manage",
+        "store:create",
+        "store:get",
+        "store:update",
+        "store:delete",
+        "product:create",
+        "product:get",
+        "product:update",
+        "product:delete",
     ],
     [ADMIN]: [
-        "product:create"
-    ],
-    [CUSTOMER]: [
-
+        "user:manage",
+        "store:get",
+        "store:update",
+        "product:create",
+        "product:get",
+        "product:update",
+        "product:delete",
     ],
 };
 
