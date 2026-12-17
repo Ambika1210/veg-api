@@ -1,4 +1,4 @@
-import vendorRepository from './vendor.repository.js';
+import vendorRepository from './store.repository.js';
 import logger from '../../utils/logger.js';
 
 class VendorService {

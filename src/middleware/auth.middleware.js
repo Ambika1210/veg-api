@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import NodeCache from 'node-cache';
 import serverConfig from '../config/config.js';
 import { hasPermission } from './permission.js';
-import { findUserById } from '../modules/users/user.repository.js';
+import { findUserById } from '../common/users/user.repository.js';
 import logger from '../utils/logger.js';
 import { setAuthContext } from './contextStore.js';
 

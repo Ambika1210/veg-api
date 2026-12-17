@@ -1,13 +1,11 @@
 import pool from '../../database/db.js';
 
-const USER_SELECT_FIELDS = `id, vendor_id, name, email, phone, role, is_active, created_at, updated_at`;
-
 class UserRepository {
     async createUserInDb({ vendor_id, name, email, phone, password_hash, role }) {
         const query = `
             INSERT INTO users (vendor_id, name, email, phone, password_hash, role)
             VALUES ($1, $2, $3, $4, $5, $6)
-            RETURNING ${USER_SELECT_FIELDS};
+            RETURNING id, vendor_id, name, email, phone, role, is_active, created_at, updated_at;
         `;
         const values = [vendor_id || null, name, email, phone || null, password_hash, role || 'CUSTOMER'];
         const result = await pool.query(query, values);
@@ -27,16 +25,16 @@ class UserRepository {
     }
 
     async findUserById(id) {
-        const query = `SELECT ${USER_SELECT_FIELDS} FROM users WHERE id = $1;`;
+        const query = `SELECT id, vendor_id, name, email, phone, role, is_active, created_at, updated_at FROM users WHERE id = $1;`;
         const result = await pool.query(query, [id]);
         return result.rows[0];
     }
 
-    async getAllUsersFromDb({ limit = 10, offset = 0, role, search }) {
-        let query = `SELECT ${USER_SELECT_FIELDS} FROM users WHERE 1=1`;
-        let countQuery = `SELECT COUNT(*) FROM users WHERE 1=1`;
-        const values = [];
-        let idx = 1;
+    async getAllUsersFromDb({ limit = 10, offset = 0, role, search, vendor_id }) {
+        let query = `SELECT id, vendor_id, name, email, phone, role, is_active, created_at, updated_at FROM users WHERE vendor_id = $1`;
+        let countQuery = `SELECT COUNT(*) FROM users WHERE vendor_id = $1`;
+        const values = [vendor_id];
+        let idx = 2;
 
         if (role) {
             query += ` AND role = $${idx}`;
@@ -108,7 +106,7 @@ class UserRepository {
             UPDATE users
             SET ${updates.join(', ')}
             WHERE id = $${idx}
-            RETURNING ${USER_SELECT_FIELDS};
+            RETURNING id, vendor_id, name, email, phone, role, is_active, created_at, updated_at;
         `;
 
         const result = await pool.query(query, values);
@@ -116,7 +114,7 @@ class UserRepository {
     }
 
     async deleteUserFromDb(id) {
-        const query = `DELETE FROM users WHERE id = $1 RETURNING ${USER_SELECT_FIELDS};`;
+        const query = `DELETE FROM users WHERE id = $1 RETURNING id, vendor_id, name, email, phone, role, is_active, created_at, updated_at;`;
         const result = await pool.query(query, [id]);
         return result.rows[0];
     }

@@ -1,5 +1,5 @@
-import vendorService from '../vendors/vendor.service.js';
-import userRepository from '../users/user.repository.js';
+import vendorService from '../stores/store.service.js';
+import userRepository from '../../common/users/user.repository.js';
 import { generateToken } from '../../middleware/auth.middleware.js';
 import logger from '../../utils/logger.js';
 

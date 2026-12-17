@@ -1,41 +1,8 @@
 import userService from './user.service.js';
+import { getAuthContext } from '../../middleware/contextStore.js';
 import logger from '../../utils/logger.js';
 
 class UserController {
-    async createCustomer(req, res) {
-        try {
-            const user = await userService.registerUser({ ...req.body, role: 'CUSTOMER' });
-
-            logger.info(`UserController >>>> createCustomer >>>> Customer ${user.id} created successfully`, {
-                userId: user.id,
-                email: user.email,
-                role: user.role,
-            });
-
-            return res.status(201).json({
-                success: true,
-                message: 'Customer created successfully',
-                data: user,
-            });
-        } catch (error) {
-            logger.error(`UserController >>>> createCustomer >>>> Failed to create customer: ${error.message}`, {
-                error: error.message,
-            });
-
-            if (error.message.includes('already exists')) {
-                return res.status(409).json({
-                    success: false,
-                    message: error.message,
-                });
-            }
-
-            return res.status(500).json({
-                success: false,
-                message: error.message || 'Failed to create customer',
-            });
-        }
-    };
-
     async createAdmin(req, res) {
         try {
             const user = await userService.registerUser({ ...req.body, role: 'ADMIN' });
@@ -72,8 +39,18 @@ class UserController {
 
     async getAllUsers(req, res) {
         try {
+            const authUser = getAuthContext(req);
+            const vendor_id = authUser?.vendor_id;
+
+            if (!vendor_id) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Store ID (vendor_id) is required',
+                });
+            }
+
             const { page, limit, role, search } = req.query;
-            const result = await userService.getAllUsers({ page, limit, role, search });
+            const result = await userService.getAllUsers({ page, limit, role, search, vendor_id });
 
             logger.info(`UserController >>>> getAllUsers >>>> Fetched ${result.users.length} users successfully (Page: ${result.pagination.page}/${result.pagination.totalPages}, Total: ${result.pagination.total})`, {
                 page: result.pagination.page,

@@ -44,10 +44,53 @@ CREATE TABLE IF NOT EXISTS products (
     name VARCHAR(150) NOT NULL,
     category VARCHAR(50) DEFAULT 'VEGETABLES',
     image TEXT,
-    price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+    price BIGINT NOT NULL DEFAULT 0,
     stock_quantity NUMERIC(10, 2) NOT NULL DEFAULT 0,
     unit VARCHAR(30) DEFAULT 'kg',
     is_available BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS customers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(150),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(15),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS customer_addresses (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    address_line TEXT NOT NULL,
+    city VARCHAR(100) DEFAULT 'Delhi',
+    pincode VARCHAR(10),
+    is_default BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    vendor_id UUID NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    address_id UUID NOT NULL REFERENCES customer_addresses(id) ON DELETE RESTRICT,
+    total_amount BIGINT NOT NULL DEFAULT 0,
+    payment_method VARCHAR(20) DEFAULT 'COD',
+    payment_status VARCHAR(30) DEFAULT 'PENDING',
+    order_status VARCHAR(30) DEFAULT 'PENDING',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    product_name VARCHAR(150) NOT NULL,
+    quantity NUMERIC(10, 2) NOT NULL DEFAULT 1,
+    price BIGINT NOT NULL DEFAULT 0
 );

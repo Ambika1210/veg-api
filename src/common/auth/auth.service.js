@@ -18,7 +18,7 @@ class AuthService {
                 throw new Error('Invalid email/mobile number or password');
             }
 
-            if (user.role !== 'SUPER_ADMIN' && !user.vendor_id) {
+            if (user.role === 'ADMIN' && !user.vendor_id) {
                 throw new Error('Vendor ID is missing for this account');
             }
 
@@ -28,7 +28,7 @@ class AuthService {
                 role: user.role,
             };
 
-            if (user.role !== 'SUPER_ADMIN') {
+            if (user.role === 'ADMIN') {
                 tokenPayload.vendor_id = user.vendor_id;
             }
 

@@ -10,7 +10,7 @@ class ProductRepository {
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING ${PRODUCT_FIELDS};
         `;
-        const values = [vendor_id, name, category, image || null, price, stock_quantity, unit, finalAvailable];
+        const values = [vendor_id, name, category, image || null, Math.round(Number(price)), stock_quantity, unit, finalAvailable];
         const result = await pool.query(query, values);
         return result.rows[0];
     }

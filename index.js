@@ -3,11 +3,14 @@ import config from './src/config/config.js';
 import logger from './src/utils/logger.js';
 import chalk from './src/utils/chalk.js';
 import { connectDB } from './src/database/db.js';
-import userRouter from './src/modules/users/user.route.js';
-import authRouter from './src/modules/auth/auth.route.js';
-import vendorRouter from './src/modules/vendors/vendor.route.js';
-import impersonationRouter from './src/modules/impersonation/impersonation.route.js';
-import productRouter from './src/modules/products/product.route.js';
+import userRouter from './src/common/users/user.route.js';
+import authRouter from './src/common/auth/auth.route.js';
+import vendorRouter from './src/superAdmin/stores/store.route.js';
+import adminRouter from './src/superAdmin/admins/admin.route.js';
+import impersonationRouter from './src/superAdmin/impersonation/impersonation.route.js';
+import productRouter from './src/storePanel/products/product.route.js';
+import orderRouter from './src/storePanel/orders/order.route.js';
+import customerRouter from './src/publicApp/customer/customer.route.js';
 
 
 const app = express();
@@ -37,8 +40,11 @@ app.use((req, res, next) => {
 app.use('/v1', userRouter);
 app.use('/v1', authRouter);
 app.use('/v1', vendorRouter);
+app.use('/v1', adminRouter);
 app.use('/v1', impersonationRouter);
 app.use('/v1', productRouter);
+app.use('/v1', orderRouter);
+app.use('/v1', customerRouter);
 
 app.get('/health', (req, res) => {
     res.status(200).json({

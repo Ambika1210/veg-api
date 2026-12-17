@@ -46,7 +46,7 @@ class UserService {
         }
     };
 
-    async getAllUsers({ page = 1, limit = 10, role, search }) {
+    async getAllUsers({ page = 1, limit = 10, role, search, vendor_id }) {
         try {
             const pageNum = Math.max(1, parseInt(page, 10) || 1);
             const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 10));
@@ -57,6 +57,7 @@ class UserService {
                 offset,
                 role,
                 search,
+                vendor_id,
             });
 
             const totalPages = Math.ceil(total / limitNum);

@@ -1,7 +1,4 @@
-import vendorService from './vendor.service.js';
-import userRepository from '../users/user.repository.js';
-import { generateToken } from '../../middleware/auth.middleware.js';
-import { getAuthContext } from '../../middleware/contextStore.js';
+import vendorService from './store.service.js';
 import logger from '../../utils/logger.js';
 
 class VendorController {
