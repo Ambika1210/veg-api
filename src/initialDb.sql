@@ -95,3 +95,11 @@ CREATE TABLE IF NOT EXISTS order_items (
     quantity NUMERIC(10, 2) NOT NULL DEFAULT 1,
     price BIGINT NOT NULL DEFAULT 0
 );
+
+ALTER TABLE customer_addresses DROP CONSTRAINT IF EXISTS customer_addresses_customer_id_fkey;
+ALTER TABLE customer_addresses ADD CONSTRAINT customer_addresses_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_id UUID;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS address_id UUID;
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_customer_id_fkey;
+ALTER TABLE orders ADD CONSTRAINT orders_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
