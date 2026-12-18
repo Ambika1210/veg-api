@@ -51,6 +51,10 @@ class PublicOrderService {
             tx.release();
         }
     }
+
+    async getMyOrders(customer_id) {
+        return await publicOrderRepository.getOrdersByCustomer(customer_id);
+    }
 }
 
 const publicOrderService = new PublicOrderService();

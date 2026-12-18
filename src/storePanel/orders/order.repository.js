@@ -56,11 +56,31 @@ class OrderRepository {
     }
 
     async findOrderById(id) {
-        const orderRes = await pool.query(`SELECT * FROM orders WHERE id = $1;`, [id]);
+        const orderRes = await pool.query(
+            `SELECT o.*,
+                    ca.address_line,
+                    ca.city,
+                    ca.pincode,
+                    ca.phone_number AS delivery_phone,
+                    COALESCE(o.customer_name, c.name) AS customer_name,
+                    COALESCE(o.customer_phone, ca.phone_number, c.phone) AS customer_phone,
+                    c.email AS customer_email
+             FROM orders o
+             LEFT JOIN customer_addresses ca ON ca.id = o.address_id
+             LEFT JOIN customers c ON c.id = o.customer_id
+             WHERE o.id = $1;`,
+            [id]
+        );
         const order = orderRes.rows[0];
         if (!order) return null;
 
-        const itemsRes = await pool.query(`SELECT * FROM order_items WHERE order_id = $1;`, [id]);
+        const itemsRes = await pool.query(
+            `SELECT oi.*, p.image AS product_image
+             FROM order_items oi
+             LEFT JOIN products p ON p.id = oi.product_id
+             WHERE oi.order_id = $1;`,
+            [id]
+        );
         return { ...order, items: itemsRes.rows };
     }
 

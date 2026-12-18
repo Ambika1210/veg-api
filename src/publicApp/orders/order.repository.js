@@ -42,6 +42,46 @@ class PublicOrderRepository {
             [quantity, product_id, vendor_id]
         );
     }
+
+    async getOrdersByCustomer(customer_id) {
+        const res = await pool.query(
+            `SELECT
+                o.id,
+                o.vendor_id,
+                s.store_name,
+                o.address_id,
+                ca.address_line,
+                ca.city,
+                ca.pincode,
+                o.total_amount,
+                o.payment_method,
+                o.payment_status,
+                o.order_status,
+                o.delivery_status,
+                o.created_at,
+                COALESCE(
+                    json_agg(
+                        json_build_object(
+                            'id', oi.id,
+                            'product_id', oi.product_id,
+                            'product_name', oi.product_name,
+                            'quantity', oi.quantity,
+                            'price', oi.price
+                        )
+                    ) FILTER (WHERE oi.id IS NOT NULL),
+                    '[]'
+                ) AS items
+             FROM orders o
+             LEFT JOIN stores s ON s.id = o.vendor_id
+             LEFT JOIN customer_addresses ca ON ca.id = o.address_id
+             LEFT JOIN order_items oi ON oi.order_id = o.id
+             WHERE o.customer_id = $1
+             GROUP BY o.id, s.store_name, ca.address_line, ca.city, ca.pincode
+             ORDER BY o.created_at DESC;`,
+            [customer_id]
+        );
+        return res.rows;
+    }
 }
 
 const publicOrderRepository = new PublicOrderRepository();

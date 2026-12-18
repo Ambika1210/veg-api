@@ -7,5 +7,6 @@ import { protectCustomer } from '../../middleware/customerAuth.middleware.js';
 const router = Router();
 
 router.post('/mobile/orders/create-order', protectCustomer, validate(createPublicOrderSchema), PublicOrderController.createOrder);
+router.get('/mobile/orders/get-my-orders', protectCustomer, PublicOrderController.getMyOrders);
 
 export default router;

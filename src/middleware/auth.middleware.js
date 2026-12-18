@@ -79,10 +79,8 @@ function checkPermission(requiredPermission) {
                         message: 'Insufficient permissions'
                     });
                 }
-                console.log("====================", req)
                 // Enrich request context using separate helper
                 setAuthContext(req, { ...existingUser, ...payload });
-                console.log(req)
 
                 next();
             } catch (err) {

@@ -25,6 +25,26 @@ class PublicOrderController {
             });
         }
     }
+
+    async getMyOrders(req, res) {
+        try {
+            const authUser = getAuthContext(req);
+            const customer_id = authUser?.id || authUser?.userId;
+
+            const orders = await publicOrderService.getMyOrders(customer_id);
+            return res.status(200).json({
+                success: true,
+                message: 'Orders fetched successfully',
+                data: orders,
+            });
+        } catch (error) {
+            logger.error(`PublicOrderController >>>> getMyOrders >>>> Failed: ${error.message}`);
+            return res.status(500).json({
+                success: false,
+                message: error.message || 'Failed to fetch orders',
+            });
+        }
+    }
 }
 
 const publicOrderController = new PublicOrderController();

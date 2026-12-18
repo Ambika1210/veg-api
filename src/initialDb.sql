@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS customer_addresses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
     address_line TEXT NOT NULL,
+    phone_number VARCHAR(20),
     city VARCHAR(100) DEFAULT 'Delhi',
     pincode VARCHAR(10),
     is_default BOOLEAN DEFAULT FALSE,
@@ -101,5 +102,12 @@ ALTER TABLE customer_addresses ADD CONSTRAINT customer_addresses_customer_id_fke
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_id UUID;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS address_id UUID;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(20) DEFAULT 'COD';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status VARCHAR(30) DEFAULT 'PENDING';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_status VARCHAR(30) DEFAULT 'PENDING';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_status VARCHAR(30) DEFAULT 'PENDING';
+ALTER TABLE orders DROP COLUMN IF EXISTS delivery_address;
+ALTER TABLE orders DROP COLUMN IF EXISTS status;
+ALTER TABLE customer_addresses ADD COLUMN IF NOT EXISTS phone_number VARCHAR(20);
 ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_customer_id_fkey;
 ALTER TABLE orders ADD CONSTRAINT orders_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE;
