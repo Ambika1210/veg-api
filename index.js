@@ -11,6 +11,8 @@ import impersonationRouter from './src/superAdmin/impersonation/impersonation.ro
 import productRouter from './src/storePanel/products/product.route.js';
 import orderRouter from './src/storePanel/orders/order.route.js';
 import customerRouter from './src/publicApp/customer/customer.route.js';
+import addressRouter from './src/publicApp/addresses/address.route.js';
+import publicOrderRouter from './src/publicApp/orders/order.route.js';
 
 
 const app = express();
@@ -45,6 +47,8 @@ app.use('/v1', impersonationRouter);
 app.use('/v1', productRouter);
 app.use('/v1', orderRouter);
 app.use('/v1', customerRouter);
+app.use('/v1', addressRouter);
+app.use('/v1', publicOrderRouter);
 
 app.get('/health', (req, res) => {
     res.status(200).json({

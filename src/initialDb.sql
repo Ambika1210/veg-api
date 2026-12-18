@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS orders (
     payment_method VARCHAR(20) DEFAULT 'COD',
     payment_status VARCHAR(30) DEFAULT 'PENDING',
     order_status VARCHAR(30) DEFAULT 'PENDING',
+    delivery_status VARCHAR(30) DEFAULT 'PENDING',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );

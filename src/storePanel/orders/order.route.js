@@ -3,11 +3,12 @@ import OrderController from './order.controller.js';
 import { validate } from '../../middleware/validate.js';
 import { createOrderSchema, updateOrderStatusSchema } from './order.validation.js';
 import { checkPermission } from '../../middleware/auth.middleware.js';
+import { protectCustomer } from '../../middleware/customerAuth.middleware.js';
 
 const router = Router();
 
-// Customer: Place order (requires login)
-router.post('/orders/create-order', checkPermission(), validate(createOrderSchema), OrderController.createOrder);
+// Customer: Place order (requires customer login)
+router.post('/orders/create-order', protectCustomer, validate(createOrderSchema), OrderController.createOrder);
 
 // Store Admin: Get all orders for store
 router.get('/orders/get-all-orders', checkPermission('order:get'), OrderController.getAllOrders);
